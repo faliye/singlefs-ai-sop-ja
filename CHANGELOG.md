@@ -4,6 +4,24 @@
 （design-doc-discipline）ので、履歴はここに記す。個々の変更の詳細は `git log`
 を参照——コミットメッセージがそのまま変更説明になっている。
 
+## 0.0.74 — 2026-11-16
+
+**規則と規範文書を圧縮・重複排除：規則八篇、ゲートの skill、決定の skill、`CLAUDE.md`、README。新しいフック `message-target-guard.sh`（別のセッションを探すのは動いているものだけ）を追加。kb の番号と簡称は言語ごとに判定する。ゲートの段階をいくつか高速化。**
+
+規則：
+- `command-safety.md`、`communication-discipline.md`、`kb-discipline.md`、`sop-first.md`、`show-me-test.md`、`rules-discipline.md`、`writing-discipline.md`、`design-doc-discipline.md` を圧縮：スクリプトのファイル先頭と重なる「どう判定するか、何を認識できないか、どう登録するか」を削り、本文には判定基準・手順・しきい値・免除の印と「誰が判定するか」の一行だけを残した。`rules-discipline.md` 第 7 条の位置参照の基準は `kb-discipline.md` 第 1 条を指すようにした。八篇の合計は中国語版で約 54 KB から 35 KB。
+- `communication-discipline.md`：節「別のセッションを探すのは、動いているものだけ」を追加。節「範囲と例外」を削除してその一文を冒頭に移した。「セッションのタイトルの先頭に番号を書く」にプロンプトからタイトルを起こす手順を追加。
+- `kb-discipline.md`：位置参照の語の一覧を補い、第 5 条に「kb に訳文があるとき、番号と簡称は言語ごとに判定する」を追加。第 8 条の番号取りは、同じ `##` 節・同じ `### 日付`・同じ名指しの語の下で見る。
+- `rules-discipline.md`：「ゲートが判定する範囲」に、`rules-lint.sh` が実際に走査するプロジェクトの `CLAUDE.md`、agent 定義、skill 本文を追加。
+- `skills/gate/SKILL.md`：段階の表に「規則」の列を足し、細部は規則を指す形にした。SOP リポジトリだけで走る四段階は別の表に分けた。README は重複を整理し、三言語のリポジトリへのリンクを加えた。
+
+スクリプトとゲート：
+- `claude-hooks/message-target-guard.sh` と `message-target.py`（新規）：SendMessage の前に判定し、宛先がセッション名の形なのにこの機械で動いているセッションのどれとも合わなければ拒否する。`PreToolUse` に掛ける。
+- `doc-lint.sh`、`number-name-sync.sh`、`doc-lint-fix-names.py`、`package-family.py`：kb ファイルを言語の接尾辞（`.zh.md`、`.en.md`、`.ja.md`）で分け、番号の登録箇所と引用を言語ごとに判定する。サンプルを三組追加。
+- `session-number-title.py`：タイトルに本文がまだ無いとき、プロンプトの冒頭から起こす。
+- `gate-lint.sh`、`history-ordinal.sh`、`script-modes.sh`、`relay-timing-lint.py`：当たり得ないファイルと行を、正規表現と一行ずつの走査の前に文字列で除く。`hooks-registered.sh`：各フックの自証を並列で起こし、起こした順に終了コードを集める。集め切れなければ赤。
+- `shell-lint.sh` のファイル先頭を「十条を調べる」に直した。
+
 ## 0.0.73 — 2026-11-13
 
 **フックを二つ追加：セッションの起動・再開時にタイトルの先頭へセッション番号を書く（`session-number-title.sh`）、終了前に別のセッションから届いたメッセージへ返信したかを確かめる（`unanswered-message-check.sh`）。stage-selftest は用例を並列に流す。naming-lint の誤判定を二つ修正。**

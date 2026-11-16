@@ -1,5 +1,7 @@
 # singlefs-ai-sop-ja
 
+[中文](https://github.com/faliye/singlefs-ai-sop-zh) | [English](https://github.com/faliye/singlefs-ai-sop-en) | **日本語**
+
 **貢献者ガバナンス SOP の日本語版。**
 
 **扱うのは「プロジェクトが AI とどう協働するか」**——提出物にどんな証拠を添えるか、
@@ -20,7 +22,7 @@
 
 ## 自分の言語の版を選ぶ
 
-**開発者は自分の言語に合った版を選ぶ。** 現在は中国語・英語・日本語があり、
+**開発者は自分の言語に合った版を選ぶ。** 現在は[中国語](https://github.com/faliye/singlefs-ai-sop-zh)・[英語](https://github.com/faliye/singlefs-ai-sop-en)・[日本語](https://github.com/faliye/singlefs-ai-sop-ja)があり、
 他の言語版も準備中である。既定の版は英語。
 入れたリポジトリの言語でそのまま作業する——日本語で作業する人が中国語を読む必要はない。
 **AI もそこで訳し直す必要がない**：どの言語のリポジトリで働くかで協働の言語が決まる。
