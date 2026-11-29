@@ -4,6 +4,21 @@
 （design-doc-discipline）ので、履歴はここに記す。個々の変更の詳細は `git log`
 を参照——コミットメッセージがそのまま変更説明になっている。
 
+## 0.0.78 — 2026-11-30
+
+**終了したセッションをほかのセッションのセッション一覧から外し、ユーザーが直接入力すると一覧に戻す。新しいフック `halt-registration.sh` が行う。終了後にほかのセッションから来たメッセージには「已经终止，残留任务你接受」の一文だけを返す。doc-lint、hooks-registered、selftest を速くする。**
+
+スキル：
+- `skills/halt/SKILL.md`：手順 2 を、ほかのセッションからのメッセージには SendMessage を 1 回だけ呼んで「已经终止，残留任务你接受」を返し、返信もこの一文だけにする、に変える。サブエージェント、タスクサービスからのメッセージとバックグラウンドタスクの完了通知には、ツールを呼ばず返信をこの一文だけにする。節「セッション一覧」を追加し、`halt-registration.sh` を指す。
+
+スクリプトとゲート：
+- `halt-registration.py`（新規）と `claude-hooks/halt-registration.sh`（新規）：UserPromptSubmit と PreToolUse の Skill に掛ける。halt スキルを呼んだとき、または `/halt` を打ったとき、`$CLAUDE_CONFIG_DIR/sessions` にあるこのセッションの登録を `halted-sessions/` に退避する。ユーザーが直接入力したら戻す。ほかのセッションのメッセージとタスク通知は数えない。プロセスが終了している、procStart が合わない、登録がすでに書き戻されている場合は退避分を消すだけにする。2 では終了しない。
+- `doc-lint.sh`：ファイルごとの判定をバイト数で切ったかたまりで配り、並列数は `nproc` と cgroup の CPU 割り当ての小さいほうを取る。1 ファイルを 1 回だけ読んで履歴節、フェンス、本文、日付行を出す。日付検査の今日と下限は 1 回だけ計算する。壊しスイッチ `worker-exit` を追加。
+- `lib.sh`：`date_range_reason` を追加。プロセスを起こさずに日付の範囲を判定する。
+- `hooks-registered.sh`：`HOOKS_REGISTERED_SELFTEST_CACHE` を設定するとフックの自己証明を内容ハッシュでキャッシュし、`--prime-selftest-cache` で予熱する。`selftest.sh` 専用。
+- `selftest.sh`：並列のサンプルは自分の pid だけを待つ。gate 判定ロジックの節の用例は先に配って後で判定し、ディレクトリを共有する用例は `scripted_shared_directories` に従って直列に走らせる。halt-registration の用例を 2 件追加。`selftest-repository-gates.sh` のサンプル settings に halt-registration の登録を加える。
+- `preflight-lint.py`：`break-switch-selftest.py` を読み込むスクリプトの一覧に `halt-registration.py` を加える。
+
 ## 0.0.77 — 2026-11-26
 
 **大きな kb での `doc-lint.sh` のリポジトリ全体の実行が 616 秒から 42 秒になる。誤判定を二つ直す（インラインのバッククォート内の番号、簡称が別の番号を含む場合）。圧縮まわりのセッション検査に圧縮前の半分を加える。**
