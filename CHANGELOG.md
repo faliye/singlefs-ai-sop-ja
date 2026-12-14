@@ -4,6 +4,35 @@
 （design-doc-discipline）ので、履歴はここに記す。個々の変更の詳細は `git log`
 を参照——コミットメッセージがそのまま変更説明になっている。
 
+## 0.0.79 — 2026-12-14
+
+**コミュニケーション規律に節「返信とメッセージは本パッケージの言語で書く」と「他人の結論を伝えるときは、出所を付ける」を追加し、「推測は先に確かめてから答える」を現状の言い切りと所要時間の見積もりにも広げる。手で打つコマンドがパイプライン末尾の `tail`、`head`、`sed` の終了コードで判断するものは実行前に拒否する。kb と規範テキスト以外の `.md` では、「」に写した原文を doc-lint が判定しない。フックをプロジェクトの統合入口から振り分けられるようにする。**
+
+ルール：
+- `communication-discipline.md`「推測は先に確かめてから答える」：現状を言い切る文は同じ行に出所を、あとどれだけかかるかを見積もる文は同じ行に何から算出したかを書き、書けないものは `未验证：` を書く。`courtesy-phrase-check.sh` が `ASSERTION_PHRASES`、`ASSERTION_EVIDENCE`、`DURATION_ESTIMATE`、`DURATION_BASIS` で判定する。
+- `communication-discipline.md`：節「返信とメッセージは本パッケージの言語で書く」を追加。返信、ツール呼び出しのあいだの書き込み、サブ agent へのプロンプト、別のセッションへのメッセージは本パッケージの言語で書く。`courtesy-phrase-check.sh` が終了時とツール呼び出しのたびに、`borrowed-convention-guard.sh` がサブ agent を出す前と SendMessage の前に判定する。判定基準は `package-family.py` の `other_language_lines`。
+- `communication-discipline.md`：節「他人の結論を伝えるときは、出所を付ける」を追加。サブ agent や別のセッションの結論を伝える文は同じ文に出所を書き、ユーザーの言葉は「」で一字一句引く。`borrowed-convention-guard.sh` が `RELAY_PHRASES`、`USER_RELAY_PHRASES` で判定する。
+- `command-safety.md`「パイプの終了コードは、欲しいものではない」：手で打つコマンドは `pattern-process-guard.sh` が実行前に拒否する。判定基準は `pattern-process.py` の `PIPE_INTO_RELAY_FILTER`。`pipefail` か `PIPESTATUS` を書いたコマンドは判定しない。
+- `writing-discipline.md`、`design-doc-discipline.md`：kb と規範テキスト以外の `.md` では、「」にそのまま写した原文を doc-lint は判定しない。
+- `preflight-discipline.md`：登録ディレクトリの下で `<名前>/main.rs` に分けた Rust の装置は、`main.rs` をその階層のスクリプトとして数え、同じディレクトリのほかのモジュールファイルは数えない。
+
+スクリプトとゲート：
+- `pattern-process.py`（新規）：`pattern-process-guard.sh` の判定をここへ移す。フックはフック JSON を渡して自己証明を持つだけで、いくつかのフックを一つの入口にまとめるプロジェクトは直接 import できる。パイプライン末尾の終了コードの判定を追加し、壊しスイッチ `no-pipe-exit`、新しいサンプル 12 件（`fixtures/pattern-process-guard/pipe*`）。フックの判定側は `preflight.sh` だけを source する。
+- `courtesy-phrase.py`、`claude-hooks/courtesy-phrase-check.sh`：現状の言い切り、所要時間の見積もり、言語の三つを追加。フックを PreToolUse（matcher `*`）にも掛け、ファイル頭は `# hook-events: Stop SubagentStop PreToolUse`。**本パッケージを入れたプロジェクトは `.claude/settings.json` にこの PreToolUse の登録を足す**。書き方はフックのファイル頭にある。
+- `borrowed-convention.py`：結論の伝聞と言語の判定を追加。
+- `package-family.py`：`other_language_lines`、`language_name` を追加。
+- `session-transcript.py`：`lines_from_end`（ファイル末尾から逆に読む）、`current_turn_assistant_texts`（直近のユーザープロンプトより後の返信と書き込み）を追加。
+- `hooks-registered.sh`：統合入口が振り分けるサブ判定を認める（サブ判定は `# hook-dispatched-by:`、入口は `# hook-dispatches:` を書く）。入口が登録され、それを名指しし、それが宣言したイベントにすべて掛かっているときだけ登録済みとする。プロジェクトの入口がコピー内のフックを名指ししたら、入口の登録をそのフックの登録に合わせる。壊しスイッチ `dispatch-unchecked`、`package-dispatch-ignored`、`own-registrations-ignored` を追加。
+- `stage-selftest.sh`：`--item <段階名>:<サンプル名>` で名指ししたサンプルだけを流し、`--list-items` で名指しできるサンプルを並べる。壊しスイッチ `item-sample-feeds-whole-stage`、`item-sample-name-unchecked` を追加。
+- `lib.sh`：`worktree_unchanged_since` を追加し、`gate.sh` を通さず単独で起こす長い段階でも開始時と終了時の作業ツリー指紋を比べられるようにする。`gate.sh` の段階「実行中に作業ツリーが変わっていない」はこれを使い、赤のときは変わったファイルを一つずつ挙げる。
+- `doc-lint.sh`：kb と規範テキスト以外の `.md` では、「」の中の原文を履歴記述と文体の二つの語彙リストと比べない。壊しスイッチ `quote-blind`、サンプル `quotedok`、`quotedred`。
+- `preflight-lint.py`：登録ディレクトリの下の `<名前>/main.rs` をスクリプトとして判定する。壊しスイッチ `split-rust-entries`、サンプル `split-rust-main`、`split-rust-main-green`。
+- `preflight.py`：条件がすべてそろっているときは表示用のパスを計算せず、毎回 git を 2 回呼ばずに済ませる。
+- `root-entries.py`：統合入口が同じプロセスで呼ぶための `judge_hook_input` を追加。Bash コマンドに登録表のファイル名が出てこないときは `gate-overlap.py` を読み込まない。`root-entry-guard.sh` の判定側は `preflight.sh` だけを source する。
+- `break-switch-selftest.py`：各スイッチの自己証明をいっしょに起こし、スイッチ表の順に一つずつ回収する。回収した数が合わなければ全体を赤にする。
+- `proc.py`：自己証明の wait タイムアウト項目の外側のハードタイムアウトを 10 秒から 3 秒に下げる。
+- `selftest.sh`、`selftest-repository-gates.sh`：上の各項目のケースと壊しスイッチの必ず赤になるケースを足す。サンプルの settings に courtesy-phrase-check の PreToolUse の登録を足す。
+
 ## 0.0.78 — 2026-11-30
 
 **終了したセッションをほかのセッションのセッション一覧から外し、ユーザーが直接入力すると一覧に戻す。新しいフック `halt-registration.sh` が行う。終了後にほかのセッションから来たメッセージには「已经终止，残留任务你接受」の一文だけを返す。doc-lint、hooks-registered、selftest を速くする。**

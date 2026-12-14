@@ -1,4 +1,4 @@
-<!-- generated-from: rules/preflight-discipline.md sha256:38e3dce9186c0d70ab8a78f96f4876ef9de5fc069635c047a5e0106d4e7ad3cb -->
+<!-- generated-from: rules/preflight-discipline.md sha256:e54fc6e5967e267e543072cb98e0d6f22a7871711c54a3e775d665eb72a278de -->
 <!-- doc-lint:rule-definition -->
 # 受付条件と実行条件：走らせてよいかを先に判定し、それから走らせる
 
@@ -6,7 +6,7 @@
 
 対象は次の場所：本パッケージの `install.sh` と `scripts/`（`scripts/claude-hooks/`、`scripts/githooks/` を含む）、
 プロジェクトが登録した門番段階ディレクトリ（デフォルト `.claude/gate.d/`）、そしてプロジェクトが `.claude/preflight-dirs` に登録したディレクトリ——登録するのは、入力によって再実行の要否を判定する重い場所である：
-実験スクリプトや実験バイナリのソースファイルがある場所を登録する。プロジェクトが登録した hook ディレクトリ（デフォルト `.claude/hooks/`）、`.claude/scripts/` その他の軽いスクリプトは受付条件と実行条件を書かない。各ディレクトリはその階層だけを数え、サブディレクトリは別の行で登録する。
+実験スクリプトや実験バイナリのソースファイルがある場所を登録する。プロジェクトが登録した hook ディレクトリ（デフォルト `.claude/hooks/`）、`.claude/scripts/` その他の軽いスクリプトは受付条件と実行条件を書かない。各ディレクトリはその階層だけを数え、サブディレクトリは別の行で登録する。登録ディレクトリの下で `<名前>/main.rs` に分けた Rust の装置は、`main.rs` をその階層のスクリプトとして数え、同じディレクトリのほかのモジュールファイルは数えない。
 `.claude/preflight-dirs` は一行に一つ `<ディレクトリ>  # 何が置いてあるか`。実験のないプロジェクトもこのファイルを作り、そのことを一行のコメントで書く。
 
 門番段階や hook を `.claude/` の外に移すプロジェクトは、それぞれ一つファイルを登録する：門番段階ディレクトリはプロジェクト直下の `.claude/gate-directory`、

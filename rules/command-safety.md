@@ -1,4 +1,4 @@
-<!-- generated-from: rules/command-safety.md sha256:dbfa4f6060a6fb598183bda793dc8b1c74183a0284fa2bcdfd8047bdb51c33b3 -->
+<!-- generated-from: rules/command-safety.md sha256:7ce4364156a7f4f5b936b55793975885f391bd0b9675d24afb0263cd976c9aef -->
 <!-- doc-lint:rule-definition -->
 # プロセスとコマンドの規範
 
@@ -83,6 +83,8 @@
 前段を判定するには `${PIPESTATUS[0]}` を使うか、先に出力を変数かファイルへ落とし、終了コードを判定してから処理する。
 
 `scripts/shell-lint.sh` の S7 が判定する：`pipefail` を設定したスクリプトで `grep -q` で終わるパイプ。先に変数へ落とし、`grep -q パターン <<<"$変数"` とする。
+
+手で打つコマンドは、フック `scripts/claude-hooks/pattern-process-guard.sh` が実行前に拒否する：パイプの最後の段が `tail`、`head`、`sed` のように出力を流すだけのコマンドで、その後に `&&`、`||`、`; … $?` が続くもの（判定基準は `scripts/pattern-process.py` の `PIPE_INTO_RELAY_FILTER`）。コマンドに `pipefail` か `PIPESTATUS` があれば判定しない。
 
 ## テストイメージは必ず一時ディレクトリに置く
 
