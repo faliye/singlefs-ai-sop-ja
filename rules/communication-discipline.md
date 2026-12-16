@@ -1,4 +1,4 @@
-<!-- generated-from: rules/communication-discipline.md sha256:b6e90dd83a3b08508f21e59552db70b4f96920e8749cf7a4aba9cf9256a3adec -->
+<!-- generated-from: rules/communication-discipline.md sha256:08290e35dfb890a334bf2bc093fc774c62e86bc77e8a554249aa7199a5bbd9f8 -->
 <!-- doc-lint:rule-definition -->
 # コミュニケーション規律
 
@@ -54,7 +54,7 @@
 
 原文が何か自信がなければ、渡す前に自分で読む。自分の理解だけを書いたもの（「同じ口径：修飾名を取る」）は出所にならない。
 
-フック `scripts/claude-hooks/borrowed-convention-guard.sh`（判定は `scripts/borrowed-convention.py` にあり、認識する借用の言い回しはその `BORROW_PHRASES` のとおり）は、サブエージェントを出す前と SendMessage の前に判定し、付いていなければ拒否する。出所の指す先が正しいかは判定しない。
+フック `scripts/claude-hooks/borrowed-convention-guard.sh`（判定は `scripts/borrowed-convention.py` にあり、認識する借用の言い回しはその `BORROW_PHRASES` のとおり）は、サブエージェントを出す前と SendMessage の前に判定し、付いていなければ拒否する。「」とバッククォートの中で例として挙げた言い回しは判定しない。出所の指す先が正しいかは判定しない。
 
 ## 終了前に、別のセッションから届いたメッセージを一度確かめる
 

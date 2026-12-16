@@ -4,6 +4,42 @@
 （design-doc-discipline）ので、履歴はここに記す。個々の変更の詳細は `git log`
 を参照——コミットメッセージがそのまま変更説明になっている。
 
+## 0.0.80 — 2026-12-16
+
+**スキルとスクリプトを点検したあとの修正。見逃しと誤判定をまとめて直す。gate、decide、halt の三つのスキルから重複を除き、抜けていた段階を足す。終了したセッションを終了時フックが止めないようにする。登録表の読み取り、Rust の字句、I18N の読み取り、バージョン比較、ローカル段階の探索を、それぞれ一つの共用ライブラリにまとめる。新しいルールはない。**
+
+ルール：
+- `communication-discipline.md` の、よそのやり方を伝えるときに出所か原文を付ける節：「」とバッククォートの中で例に挙げた言い回しは判定しないと明記する。
+
+スキル：
+- `skills/gate/SKILL.md`：段階の表に「コードファイルの長さ」の段階を足す。スクリプトの実行ビット、ローカル段階の判別力、ツール層のゲートの三行を、スクリプトが今判定している内容どおりに書く。ゲート自身も失敗できることを述べた節を、検査を変えたあとにすることの節に置き換え、サンプルの作り方は `rules/sop-first.md` を指す。
+- `skills/decide/SKILL.md`：第 2 項を、決定が `kb/invariants.md` の不変条件に関わるときは、不変条件とそれを実装する検査を同じ回に変える、に改める。重複を三か所除く。
+- `skills/halt/SKILL.md`：手順 4 と重なる一項を削除する。
+- `install.sh`：スキルと agent のスタブの最終行を、本文をここに写さないという一文にする。すでに置いたスタブを置き直す必要はない。
+
+見逃しと誤判定：
+- `doc-lint.sh`：前にタブがあるフェンスも認識する。前のファイルの閉じていないフェンスが次のファイルの判定を狂わせない。不変条件の番号の検査は履歴節を飛ばし、行頭の表の行だけを見る。`./` で始まる除外パスが効く。プロジェクトルートに相対パスを渡せる。登録した略称が別の番号を含むとき、内側の括弧の前に空白があっても取り除ける。
+- `doc-lint-fix-names.py`：参照の境界を doc-lint に合わせる。前が `/`、またはすぐ後ろが `-` か `.` の番号は補わず、手で直すものとして一か所ずつ挙げ、終了コード 1 にする。
+- `borrowed-convention.py`：引用符とバッククォートの中の文末記号では文を切らず、その中で例に挙げた言い回しは判定しない。
+- `courtesy-phrase.py`：今回のターンの返信だけを判定し、何も書かなかったターンで前のターンの返信を判定しない。終了したセッションは終了時に判定しない。`unanswered-message.py` も同じく、終了したセッションを判定しない。
+- `message-target.py`：作業ディレクトリ名に `-` が入っていても、止まったセッションの既定名を認識する。
+- `show-me-test.sh`：文字列の中に書かれたテストの印はテストに数えない。
+- `shell-lint.sh`：`# shell-lint:bytes-ok` の後ろに理由がなければ赤にする。
+- `script-modes.sh`：`githooks/` の下のフックにも `100755` を求める。対象にファイルを直接渡せるようにし、`gate.sh` は本パッケージ自身のリポジトリで `install.sh` も渡す。
+- `code-length.py`、`source-files.py`：リポジトリ直下のスクリプトも対象にする。C 文字列の生文字列（`cr#"…"#`）を文字列として読む。
+- `env.sh`：python3 か GNU awk がないときは先にそれを報告し、`lib.sh` の読み込み中に途切れないようにする。
+- `i18n-sync.sh`：比較で `__pycache__` を見ない。手元に残ったバイトコードのキャッシュで `gate.sh --staged` が誤って赤にならない。
+
+重複したスクリプトの統合：
+- `registry-table.py`（新規）：「一行に一件、`#` の後ろに理由」の登録表と `.claude/kb-directories` の読み方。`root-entries.py`、`soft-links.py`、`evidence-exclude.py`、`code-name-lint.py`、`doc-lint-fix-names.py`、`number-name-sync.sh` が使う。
+- `rust-lexer.py`（新規）：Rust と WGSL のコメント、文字列、文字リテラルの見分け方。`code-length.py`、`comment-only-change.py`、`relay-timing-lint.py` が使う。
+- `lib.sh`：`exec_hook_judge`（JSON を渡すだけの七つのフックの外殻が共用）、`package_i18n_value`（シェル側で I18N を読むのはここだけ）、`newer_than`（バージョン比較）、`local_stage_files`（ローカル段階の探索）を追加。
+- `preflight.py`：`nested_gate_stages_in` を追加し、`gate-overlap.py` と `preflight-lint.py` が使う。
+- `session-transcript.py`：`halted`、`is_direct_user_input`、`prompt_text`、`already_shown` を追加し、終了時フックと `halt-registration.py` が共用する。
+- `comment-only-change.py`、`doc-lint-fix-names.py`：自己証明での壊しスイッチの確認を `break-switch-selftest.py` に通す。知らないスイッチの値は 2 で終了する。
+- `selftest-gate-decisions.sh`（新規）：`gate.sh` の判決ロジックのケースを `selftest.sh` から分ける。`selftest.sh` で最小パッケージを写す箇所を関数にまとめ、各スクリプトの自己証明と重なる単一スイッチのケースを削除する。
+- 以上のサンプル：`fixtures/doc-lint/` の `fencetab`、`fenceacross`、`invhistok`、`excldot`、`innernamespace` と `fixtures/shell-lint/bytecutnoreason`。残りは各スクリプトの自己証明にある。
+
 ## 0.0.79 — 2026-12-14
 
 **コミュニケーション規律に節「返信とメッセージは本パッケージの言語で書く」と「他人の結論を伝えるときは、出所を付ける」を追加し、「推測は先に確かめてから答える」を現状の言い切りと所要時間の見積もりにも広げる。手で打つコマンドがパイプライン末尾の `tail`、`head`、`sed` の終了コードで判断するものは実行前に拒否する。kb と規範テキスト以外の `.md` では、「」に写した原文を doc-lint が判定しない。フックをプロジェクトの統合入口から振り分けられるようにする。**
