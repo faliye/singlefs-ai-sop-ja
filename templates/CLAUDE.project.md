@@ -1,4 +1,4 @@
-<!-- generated-from: templates/CLAUDE.project.md sha256:aaa2f5201bce0c5efceaae3c2728171bd7118240f89be1257b2b9856c9188914 -->
+<!-- generated-from: templates/CLAUDE.project.md sha256:a250397ce2d69170f37011796b223ef6f229befd287f6ba378eec8ca0e65484d -->
 # <プロジェクト名>
 
 <三〜五行：このプロジェクトが何か、今どのマイルストーンか、本線とどういう関係か。
@@ -23,7 +23,7 @@
 `.claude/rules/` に置き、ここで併せて `@` 参照する。共有 SOP へ上げない——
 あちらには協働の規範だけを置く。
 
-（上の `@.claude/singlefs-ai-sop/...` は
+（`@.claude/singlefs-ai-sop/...` の各行は
 [singlefs-ai-sop](.claude/singlefs-ai-sop/README.md) が配布する共有規則である。
 変えるなら上流を変えて `VERSION` を上げる。プロジェクト内でその場で書き換えてはならない。）
 
@@ -37,7 +37,7 @@
 | `.claude/kb/prior-art.md` | 他実装の調査。出典と計測条件つき |
 | `.claude/kb/pitfalls.md` | 落とし穴一覧。設計判断のたびに照合しに戻る |
 | `.claude/kb/checks-owed.md` | 負債表：止めたいと分かっているがまだ止められない検査。前提つき |
-| `records/` | 構築の経過 |
+| `records/` | 構築の経過。ルート直下に新しく作るときは、先に `.claude/root-entries` に登録する（`.claude/singlefs-ai-sop/rules/command-safety.md`「プロジェクトのルートにファイルやディレクトリを新しく作らない」） |
 
 ## ゲート
 
@@ -49,7 +49,7 @@ bash .claude/scripts/gate.sh          # 受入ゲート。提出前に必ず
 bash .claude/scripts/check.sh         # 速い折り返し（書式/lint/ビルド/単体テスト）
 bash .claude/scripts/doc-lint.sh      # 文書鉄則検査
 bash .claude/scripts/gate-lint.sh     # ゲート自身：拒否のすべてが次の一手を示しているか
-bash .claude/scripts/shell-lint.sh    # shell 規律：pkill -f / pgrep -f、サブシェルからの値の持ち出し、git の取り消し系コマンド、守りのない rm -rf、引数のない wait、pipefail 下で grep -q で終わるパイプ
+bash .claude/scripts/shell-lint.sh    # shell 規律：.claude/singlefs-ai-sop/rules/command-safety.md に shell-lint が判定すると書いてある S1 から S10
 bash .claude/scripts/naming-lint.sh   # 命名規律：.rs の一文字名とよくある略語
 bash .claude/scripts/env.sh           # 環境自己検査
 ```

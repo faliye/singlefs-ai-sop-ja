@@ -1,7 +1,7 @@
-<!-- generated-from: agents/INDEX.md sha256:e028f8397050376a3a5fc274c811934e93636c054f167f2069e46615f4468ffa -->
+<!-- generated-from: agents/INDEX.md sha256:260a4894eec21a3d549b7c5d767894659de3e5c68bccef9131431721a09dabb8 -->
 # 共有 subagent 定義
 
-**この層は統治下に入っているが、現在は空である**（`rules/kb-discipline.md` 第 3 条「「分からない」を明示的に記録する」）。
+**この層は統治下に入っているが、現在は空である**。
 
 ## この層に何を置くか
 

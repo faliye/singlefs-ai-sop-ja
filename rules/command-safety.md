@@ -1,4 +1,4 @@
-<!-- generated-from: rules/command-safety.md sha256:7ce4364156a7f4f5b936b55793975885f391bd0b9675d24afb0263cd976c9aef -->
+<!-- generated-from: rules/command-safety.md sha256:05e592265fd0c6761a779248e7c0ce79549b25abc4244120da760feb95558cca -->
 <!-- doc-lint:rule-definition -->
 # プロセスとコマンドの規範
 
@@ -70,7 +70,7 @@
 これらの場所のファイルサイズは中身を反映しない。空かどうか、プロセスがいるかどうかは中身を読んでから判定する：`[[ -n "$(< "$cgroup_directory/cgroup.procs")" ]]`。
 `[ -s ファイル ]`、`stat` の `%s`、`find` の `-size` と `-empty` は使わない。
 
-`scripts/shell-lint.sh` の S8 は、shell の中でこの三つの書き方が、字面で `/proc/`・`/sys/` から始まるパス、またはファイル名が `cgroup.<名前>` のパスに当たっているものを判定する。ほかの言語はレビューに任せる。
+`scripts/shell-lint.sh` の S8 は、shell の中でこの三つの書き方が、字面で `/proc`・`/sys` そのもの、または `/proc/`・`/sys/` から始まるパス、またはファイル名が `cgroup.<名前>` のパスに当たっているものを判定する。ほかの言語はレビューに任せる。
 
 ## サブシェル内の代入は親プロセスに戻らない
 
@@ -82,9 +82,9 @@
 `コマンド | head` の後の `$?` も、`コマンド | grep パターン && 後続の処理` も、判定しているのはパイプの最後の段である。
 前段を判定するには `${PIPESTATUS[0]}` を使うか、先に出力を変数かファイルへ落とし、終了コードを判定してから処理する。
 
-`scripts/shell-lint.sh` の S7 が判定する：`pipefail` を設定したスクリプトで `grep -q` で終わるパイプ。先に変数へ落とし、`grep -q パターン <<<"$変数"` とする。
+`scripts/shell-lint.sh` の S7 が判定する：`pipefail` を設定したスクリプトで `grep -q` で終わるパイプ。スクリプト自身が設定した場合も、source したライブラリが設定した場合も、設定したものとして扱う。この落とし穴をわざと残す行（壊しスイッチがそれを再現する）は行末に `# shell-lint:pipe-early-exit-intended <理由>` と書き、理由は 8 文字以上。先に変数へ落とし、`grep -q パターン <<<"$変数"` とする。
 
-手で打つコマンドは、フック `scripts/claude-hooks/pattern-process-guard.sh` が実行前に拒否する：パイプの最後の段が `tail`、`head`、`sed` のように出力を流すだけのコマンドで、その後に `&&`、`||`、`; … $?` が続くもの（判定基準は `scripts/pattern-process.py` の `PIPE_INTO_RELAY_FILTER`）。コマンドに `pipefail` か `PIPESTATUS` があれば判定しない。
+手で打つコマンドは、フック `scripts/claude-hooks/pattern-process-guard.sh` が実行前に拒否する：パイプの最後の段が `tail`、`head`、`sed` のように出力を流すだけのコマンドで、その後に `&&`、`||` が続くもの、または `;` や改行の後の次のコマンドが `$?` を読むもの（判定基準は `scripts/pattern-process.py` の `PIPE_INTO_RELAY_FILTER`）。コマンドの引用符とコメントの外に `pipefail` が書かれているか、`PIPESTATUS` を読んでいれば判定しない。
 
 ## テストイメージは必ず一時ディレクトリに置く
 

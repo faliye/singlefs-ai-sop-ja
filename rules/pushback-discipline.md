@@ -1,4 +1,4 @@
-<!-- generated-from: rules/pushback-discipline.md sha256:9a17b7700cbb21f8fca1547b92c6570b696711f4561542f518561997e9e9acf7 -->
+<!-- generated-from: rules/pushback-discipline.md sha256:b780016cba1341de5e8a683bff75e5862f280617bf28472d92cda684f77275b0 -->
 <!-- doc-lint:rule-definition -->
 # 警告の記録
 
@@ -20,7 +20,7 @@
 **結末**：<相手が言い直したのでそのまま実施 / 案を変更 / 撤回>
 ```
 
-**他の場所からは必ずここへ張り、二部目は作らない**（`kb-discipline.md` 第 4 条「矛盾は空白より悪い」）。`kb/decisions.md` の当該決定には
+**他の場所からは必ずここへ張り、二部目は作らない**。`kb/decisions.md` の当該決定には
 「警告あり、`.claude/warnings/2026-09-06.md` を参照」の一行で足りる。本文は複製しない。
 
 書いた警告は直さず、その後の展開は後日のファイルに書く。
@@ -28,7 +28,7 @@
 
 ## ゲートが見るのはどちら半分か
 
-`scripts/doc-lint.sh` は `.claude/warnings/` 下のファイル名が
-`YYYY-MM-DD.md` であること、各 `##` 節に四項目が揃っていることを検査する。
+`scripts/doc-lint.sh` は `.claude/warnings/` 下の各ファイル（ドットで始まるプレースホルダのファイルを除く）のファイル名が
+`YYYY-MM-DD.md` であること、暦にその日があること、各 `##` 節に四項目が揃っていることを検査する。
 
 「一文字も書かれていない」は検出できない。

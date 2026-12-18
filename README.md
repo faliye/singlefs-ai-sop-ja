@@ -68,7 +68,7 @@
 この写しは手で作らない：中国語リポジトリで `bash scripts/i18n-sync.sh --update` を走らせると、
 訳文すべての由来の印が合っている場合に限って現在のマニフェストから更新され、
 古い原文の訳が一編でも残っていれば、その編を挙げて更新を拒む。
-マニフェストは `CLAUDE.md` と `rules/*.md` を対象とする——
+マニフェストは `CLAUDE.md` と、`rules/`・`agents/`・`skills/`・`templates/` の下の Markdown を対象とする——
 `CLAUDE.md` は規範本文であり、対話言語も定めているため、外すと三言語が黙って別のことを言い出す。
 `VERSION` はすべての言語リポジトリで完全に一致し、一つ上げれば全部が上がる。
 
@@ -83,7 +83,7 @@ README は各言語リポジトリの入口であり、道案内はするが規�
 
 ```bash
 git clone https://github.com/faliye/singlefs-ai-sop-install
-bash singlefs-ai-sop-install/sop-install.sh --lang ja
+bash singlefs-ai-sop-install/sop-install.sh --lang ja --dest <あなたのプロジェクト>
 ```
 
 インストーラ自身の表示も、選んだ言語に従う。

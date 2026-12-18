@@ -1,4 +1,4 @@
-<!-- generated-from: rules/rules-discipline.md sha256:15ec1218c8d96e9f0c698967b0316c617c0778b4343f4c406b400d4af41b30b3 -->
+<!-- generated-from: rules/rules-discipline.md sha256:0568444dfd84ad25cbe28cc392af02d83fd78a5764ae00d98972fbe5ed66286f -->
 <!-- doc-lint:rule-definition -->
 # 規則ファイルの鉄則
 
@@ -32,7 +32,7 @@ agent 定義と skill 本文も同じ鉄則に従い、検査はそれぞれ別�
 
 ## 4. 履歴へのリンクには制止の一句を添える
 
-本文から `CHANGELOG.md`、`records/`、kb のその一本を指すときは、**同じ行に**制止を書く：
+本文から `CHANGELOG.md`、`records/`、kb の変更履歴（パスに history か「履歴」を含むもの）を指すときは、**同じ行に**制止を書く：
 
 > 履歴と根拠：`CHANGELOG.md` の 0.0.53 の節。**由来を辿る用でなければ読むな。**
 
@@ -72,6 +72,7 @@ agent 定義と skill 本文も同じ鉄則に従い、検査はそれぞれ別�
 | 第 8 条 | `scripts/rules-lint.sh`。認識するのは二つだけ：それを使うプロジェクトの名前と、ゲートのディレクトリにある通し番号付きの具体的なファイル名（`gate.d/<数字>-`）。決定番号、実験番号、ほかのパスは認識できない。判定するのはこのパッケージ自身の規則だけ |
 | 第 2 条の分かれ目、制止の下のリンクが正しい先を指しているか | review |
 
-`rules-lint.sh` が走査するのはこのパッケージの `rules/` と、プロジェクトの `.claude/rules/`（このディレクトリが無ければ `.claude/agents/`）、プロジェクトの `CLAUDE.md`、agent 定義と skill 本文である。後者は `gate.sh` の段階「規則の規律（プロジェクト固有）」（`规则纪律（项目本地）`）が起こす。
+`rules-lint.sh` が走査するのはこのパッケージの `rules/` である。プロジェクト側の一式は `gate.sh` の段階「規則の規律（プロジェクト固有）」（`规则纪律（项目本地）`）が起こす：プロジェクトの `.claude/rules/`（このディレクトリが無ければ `.claude/agents/`）、プロジェクトの `CLAUDE.md`、agent 定義、skill 本文、それにプロジェクト直下の `.claude/rules-lint-files` に登録したファイル。
+`.claude/rules-lint-files` は一行一件 `<プロジェクト直下からの相対パスまたはグロブ>  # 理由` と書き、理由は 4 文字以上。書き損じがあればその段階は失敗と記録される。
 まだ引き直していないファイルはプロジェクト直下の `.claude/rules-lint-exclude` に一行ずつ登録し、済んだものから一行ずつ消す——除外は縮むだけで増えない。
 判定基準はこのパッケージの言語に従い、未実装のものは明示的に未実装と報告する。
